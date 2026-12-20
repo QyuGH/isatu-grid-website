@@ -1,0 +1,21 @@
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env.js';
+import { logger } from './config/logger.js';
+import { authRouter } from './features/auth/auth.route.js';
+import { healthRouter } from './features/health/health.route.js';
+import { errorMiddleware } from './middleware/error.middleware.js';
+
+export const app = express();
+
+app.use(helmet());
+app.use(cors({ origin: env.CORS_ORIGIN }));
+app.use(express.json());
+app.use(pinoHttp({ logger }));
+
+app.use('/api/health', healthRouter);
+app.use('/api/auth', authRouter);
+
+app.use(errorMiddleware);
