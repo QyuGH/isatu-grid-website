@@ -31,11 +31,18 @@ export async function findUserById(userId: number): Promise<UserAuthRow | null> 
 
 export async function hasActiveOfficerPosition(userId: number): Promise<boolean> {
   const result = await pool.query<{ exists: boolean }>(
-    `SELECT EXISTS (
-       SELECT 1
-       FROM officer_position op
-       JOIN term t ON t.term_id = op.term_id
-       WHERE op.user_id = $1 AND t.is_active = TRUE
+    `SELECT (
+       EXISTS (
+         SELECT 1
+         FROM app_user
+         WHERE user_id = $1 AND is_active = TRUE AND is_admin = TRUE
+       )
+       OR EXISTS (
+         SELECT 1
+         FROM officer_position op
+         JOIN term t ON t.term_id = op.term_id
+         WHERE op.user_id = $1 AND t.is_active = TRUE
+       )
      ) AS exists`,
     [userId]
   );
