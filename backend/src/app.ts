@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { authRouter } from './features/auth/auth.route.js';
 import { healthRouter } from './features/health/health.route.js';
+import { membersRouter } from './features/members/members.route.js';
 import { termsRouter } from './features/terms/terms.route.js';
 import { errorMiddleware } from './middleware/error.middleware.js';
 
@@ -19,5 +20,6 @@ app.use(pinoHttp({ logger }));
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/officer/terms', termsRouter);
+app.use('/api/officer/members', membersRouter);
 
 app.use(errorMiddleware);

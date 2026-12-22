@@ -1,6 +1,7 @@
 import { Check, MagnifyingGlass, Plus, X } from '@phosphor-icons/react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { OfficerPageShell } from '../../components/officer/OfficerPageShell';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { DatePicker } from '../../components/ui/DatePicker';
 import { Select } from '../../components/ui/Select';
 import { apiClient } from '../../lib/apiClient';
@@ -35,6 +36,9 @@ export function SettingsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const [pendingTerm, setPendingTerm] = useState<TermItem | null>(null);
+  const [activating, setActivating] = useState(false);
 
   const [name, setName] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -91,14 +95,20 @@ export function SettingsPage() {
     }
   }
 
-  async function handleActivate(termId: number) {
+  async function confirmActivate() {
+    if (!pendingTerm) return;
+    setActivating(true);
     setError(null);
     try {
-      await apiClient.patch(`/officer/terms/${termId}/activate`);
+      await apiClient.patch(`/officer/terms/${pendingTerm.termId}/activate`);
+      setPendingTerm(null);
       await loadTerms();
       window.dispatchEvent(new Event('active-term-updated'));
     } catch {
       setError('Unable to update active term.');
+      setPendingTerm(null);
+    } finally {
+      setActivating(false);
     }
   }
 
@@ -211,7 +221,7 @@ export function SettingsPage() {
                     {!term.isActive && (
                       <button
                         type="button"
-                        onClick={() => handleActivate(term.termId)}
+                        onClick={() => setPendingTerm(term)}
                         className="border border-neutral-300 px-3 py-1.5 label text-black rounded-none inline-flex items-center gap-1.5 motion-fast hover:border-black hover:bg-neutral-100"
                       >
                         <Check size={14} />
@@ -241,7 +251,7 @@ export function SettingsPage() {
                 </button>
               </div>
 
-              <form id="add-term-form" onSubmit={handleAddTerm} className="mt-6 space-y-5">
+              <form onSubmit={handleAddTerm} className="mt-6 space-y-5">
                 <div>
                   <label htmlFor="term-name" className="label text-black block mb-1.5">
                     Term
@@ -290,6 +300,20 @@ export function SettingsPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(pendingTerm)}
+        title="Set active term"
+        message={
+          pendingTerm
+            ? `Switch the active term to ${pendingTerm.name}? All workspace data will scope to this term.`
+            : ''
+        }
+        confirmLabel="Set as active"
+        loading={activating}
+        onConfirm={confirmActivate}
+        onCancel={() => setPendingTerm(null)}
+      />
     </OfficerPageShell>
   );
 }

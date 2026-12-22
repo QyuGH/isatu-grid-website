@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { OfficerLayout } from './components/officer/OfficerLayout';
 import { LoginPage } from './features/auth/LoginPage';
+import { MembersPage } from './features/members/MembersPage';
 import { OfficerPlaceholderPage } from './features/officer/OfficerPlaceholderPage';
 import { StudentPage } from './features/student/StudentPage';
 import { SettingsPage } from './features/terms/SettingsPage';
@@ -33,12 +34,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'members',
-        element: (
-          <OfficerPlaceholderPage
-            title="Members"
-            description="Manage the student roster and officer assignments for the active term."
-          />
-        ),
+        element: <MembersPage />,
       },
       {
         path: 'expenses',
