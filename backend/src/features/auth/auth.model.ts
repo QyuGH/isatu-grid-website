@@ -35,7 +35,7 @@ export async function hasActiveOfficerPosition(userId: number): Promise<boolean>
        EXISTS (
          SELECT 1
          FROM app_user
-         WHERE user_id = $1 AND is_active = TRUE AND is_admin = TRUE
+         WHERE user_id = $1 AND is_active = TRUE AND access_role = 'master'
        )
        OR EXISTS (
          SELECT 1
