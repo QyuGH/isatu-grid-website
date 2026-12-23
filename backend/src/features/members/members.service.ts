@@ -20,6 +20,7 @@ export interface MemberResponse {
   firstName: string;
   lastName: string;
   yearLevel: number | null;
+  section: string | null;
   isActive: boolean;
   position: string | null;
 }
@@ -40,6 +41,7 @@ function mapMember(row: MemberRow): MemberResponse {
     firstName: row.first_name,
     lastName: row.last_name,
     yearLevel: row.year_level,
+    section: row.section,
     isActive: row.is_active,
     position: row.position,
   };
@@ -61,10 +63,12 @@ export async function addMember(input: {
   lastName: string;
   idNumber: string;
   yearLevel: number;
+  section: string;
 }): Promise<{ member?: MemberResponse; error?: string }> {
   const firstName = input.firstName.trim().toUpperCase();
   const lastName = input.lastName.trim().toUpperCase();
   const idNumber = input.idNumber.trim().toUpperCase();
+  const section = input.section.trim().toUpperCase();
   const email = buildSchoolEmail(firstName, lastName);
 
   const existing = await findExistingIdentifiers([idNumber], [email]);
@@ -85,6 +89,7 @@ export async function addMember(input: {
     firstName,
     lastName,
     yearLevel: input.yearLevel,
+    section,
     qrToken,
   });
 
@@ -98,11 +103,13 @@ export async function editMember(
     lastName: string;
     idNumber: string;
     yearLevel: number;
+    section: string;
   }
 ): Promise<{ member?: MemberResponse; error?: string; notFound?: boolean }> {
   const firstName = input.firstName.trim().toUpperCase();
   const lastName = input.lastName.trim().toUpperCase();
   const idNumber = input.idNumber.trim().toUpperCase();
+  const section = input.section.trim().toUpperCase();
   const email = buildSchoolEmail(firstName, lastName);
 
   const existing = await findExistingIdentifiers([idNumber], [email], userId);
@@ -113,7 +120,15 @@ export async function editMember(
     return { error: 'Generated email already exists' };
   }
 
-  const row = await updateMemberById(userId, firstName, lastName, idNumber, email, input.yearLevel);
+  const row = await updateMemberById(
+    userId,
+    firstName,
+    lastName,
+    idNumber,
+    email,
+    input.yearLevel,
+    section
+  );
   if (!row) {
     return { notFound: true };
   }
@@ -156,6 +171,7 @@ export async function importMembersFromCsv(buffer: Buffer): Promise<{
     idNumber: string;
     email: string;
     yearLevel: number;
+    section: string;
   }[] = [];
 
   const seenIds = new Set<string>();
@@ -166,6 +182,7 @@ export async function importMembersFromCsv(buffer: Buffer): Promise<{
     const firstName = (raw.first_name ?? '').trim().toUpperCase();
     const lastName = (raw.last_name ?? '').trim().toUpperCase();
     const idNumber = (raw.id_number ?? '').trim().toUpperCase();
+    const section = (raw.section ?? '').trim().toUpperCase();
     const yearLevel = Number.parseInt((raw.year_level ?? '').trim(), 10);
 
     if (!firstName || !lastName) {
@@ -187,6 +204,11 @@ export async function importMembersFromCsv(buffer: Buffer): Promise<{
       return;
     }
 
+    if (!section) {
+      errors.push({ row: rowNumber, idNumber, message: 'Missing section' });
+      return;
+    }
+
     const email = buildSchoolEmail(firstName, lastName);
 
     if (seenIds.has(idNumber)) {
@@ -201,7 +223,7 @@ export async function importMembersFromCsv(buffer: Buffer): Promise<{
     seenIds.add(idNumber);
     seenEmails.add(email);
 
-    prepared.push({ rowNumber, firstName, lastName, idNumber, email, yearLevel });
+    prepared.push({ rowNumber, firstName, lastName, idNumber, email, yearLevel, section });
   });
 
   if (prepared.length > 0) {
@@ -240,6 +262,7 @@ export async function importMembersFromCsv(buffer: Buffer): Promise<{
       firstName: item.firstName,
       lastName: item.lastName,
       yearLevel: item.yearLevel,
+      section: item.section,
       qrToken: crypto.randomUUID(),
     }))
   );

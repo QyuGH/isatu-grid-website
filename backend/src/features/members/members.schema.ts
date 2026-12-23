@@ -7,6 +7,7 @@ export const createMemberSchema = z.object({
   lastName: z.string().trim().min(1, 'Last name is required'),
   idNumber: z.string().trim().regex(idNumberRegex, 'ID number must match YYYY-XXXX-L'),
   yearLevel: z.coerce.number().int().min(1).max(4),
+  section: z.string().trim().min(1, 'Section is required'),
 });
 
 export const updateMemberSchema = z.object({
@@ -14,6 +15,7 @@ export const updateMemberSchema = z.object({
   lastName: z.string().trim().min(1, 'Last name is required'),
   idNumber: z.string().trim().regex(idNumberRegex, 'ID number must match YYYY-XXXX-L'),
   yearLevel: z.coerce.number().int().min(1).max(4),
+  section: z.string().trim().min(1, 'Section is required'),
 });
 
 export const updateStatusSchema = z.object({

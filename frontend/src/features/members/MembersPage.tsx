@@ -23,6 +23,7 @@ interface MemberItem {
   firstName: string;
   lastName: string;
   yearLevel: number | null;
+  section: string | null;
   isActive: boolean;
   position: string | null;
 }
@@ -49,9 +50,9 @@ const statusOptions = [
   { value: 'inactive', label: 'Inactive' },
 ];
 
-function formatYearLevel(level: number | null): string {
-  const match = formYearOptions.find((y) => Number(y.value) === level);
-  return match ? match.label : '—';
+function formatYearSection(yearLevel: number | null, section: string | null): string {
+  if (!yearLevel && !section) return '—';
+  return `${yearLevel ?? ''}${section ?? ''}`;
 }
 
 function formatIdInput(raw: string): string {
@@ -76,6 +77,7 @@ export function MembersPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [yearFilter, setYearFilter] = useState('all');
+  const [sectionFilter, setSectionFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
 
   const [drawerMode, setDrawerMode] = useState<'add' | 'edit' | null>(null);
@@ -84,6 +86,7 @@ export function MembersPage() {
   const [lastName, setLastName] = useState('');
   const [idNumber, setIdNumber] = useState('');
   const [yearLevel, setYearLevel] = useState('1');
+  const [section, setSection] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -125,6 +128,7 @@ export function MembersPage() {
     setLastName('');
     setIdNumber('');
     setYearLevel('1');
+    setSection('');
     setFormError(null);
     setDrawerMode('add');
   }
@@ -135,6 +139,7 @@ export function MembersPage() {
     setLastName(member.lastName);
     setIdNumber(member.idNumber);
     setYearLevel(String(member.yearLevel ?? 1));
+    setSection(member.section ?? '');
     setFormError(null);
     setDrawerMode('edit');
   }
@@ -150,6 +155,7 @@ export function MembersPage() {
         lastName,
         idNumber,
         yearLevel: Number(yearLevel),
+        section,
       };
 
       if (drawerMode === 'add') {
@@ -259,6 +265,32 @@ export function MembersPage() {
     URL.revokeObjectURL(url);
   }
 
+  function exportMembersCsv() {
+    const header = 'first_name,last_name,id_number,year_level,section,email\n';
+    const rows = filteredMembers
+      .map(
+        (m) =>
+          `"${m.firstName}","${m.lastName}","${m.idNumber}",${m.yearLevel ?? ''},"${m.section ?? ''}","${m.email}"`
+      )
+      .join('\n');
+    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'members.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const uniqueSections = Array.from(
+    new Set(members.map((m) => m.section).filter((s): s is string => Boolean(s)))
+  ).sort();
+
+  const sectionOptions = [
+    { value: 'all', label: 'All sections' },
+    ...uniqueSections.map((s) => ({ value: s, label: s })),
+  ];
+
   const filteredMembers = members.filter((m) => {
     const q = search.toLowerCase();
     const matchesSearch =
@@ -266,11 +298,12 @@ export function MembersPage() {
       m.lastName.toLowerCase().includes(q) ||
       m.idNumber.toLowerCase().includes(q);
     const matchesYear = yearFilter === 'all' || String(m.yearLevel) === yearFilter;
+    const matchesSection = sectionFilter === 'all' || m.section === sectionFilter;
     const matchesStatus =
       statusFilter === 'all' ||
       (statusFilter === 'active' && m.isActive) ||
       (statusFilter === 'inactive' && !m.isActive);
-    return matchesSearch && matchesYear && matchesStatus;
+    return matchesSearch && matchesYear && matchesSection && matchesStatus;
   });
 
   return (
@@ -295,10 +328,21 @@ export function MembersPage() {
           </div>
 
           <Select value={yearFilter} onChange={setYearFilter} options={yearOptions} />
+          <Select value={sectionFilter} onChange={setSectionFilter} options={sectionOptions} />
           <Select value={statusFilter} onChange={setStatusFilter} options={statusOptions} />
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={filteredMembers.length === 0}
+            onClick={exportMembersCsv}
+            className="border border-neutral-300 bg-white text-black px-4 py-2 label font-semibold rounded-none flex items-center gap-2 motion-fast hover:border-black disabled:opacity-50"
+          >
+            <DownloadSimple size={16} weight="bold" />
+            EXPORT CSV
+          </button>
+
           <input
             ref={fileInputRef}
             type="file"
@@ -340,7 +384,7 @@ export function MembersPage() {
                 ID NUMBER
               </th>
               <th className="px-4 py-3 caption tracking-wider text-neutral-600 font-semibold">
-                YEAR LEVEL
+                YEAR & SECTION
               </th>
               <th className="px-4 py-3 caption tracking-wider text-neutral-600 font-semibold">
                 STATUS
@@ -374,7 +418,7 @@ export function MembersPage() {
                   </td>
                   <td className="px-4 py-3.5 body-sm text-neutral-700">{member.idNumber}</td>
                   <td className="px-4 py-3.5 body-sm text-neutral-700">
-                    {formatYearLevel(member.yearLevel)}
+                    {formatYearSection(member.yearLevel, member.section)}
                   </td>
                   <td className="px-4 py-3.5">
                     {member.isActive ? (
@@ -492,6 +536,21 @@ export function MembersPage() {
               <div>
                 <label className="label text-black block mb-1.5">Year level</label>
                 <Select value={yearLevel} onChange={setYearLevel} options={formYearOptions} />
+              </div>
+
+              <div>
+                <label htmlFor="section" className="label text-black block mb-1.5">
+                  Section
+                </label>
+                <input
+                  id="section"
+                  type="text"
+                  placeholder="A"
+                  required
+                  value={section}
+                  onChange={(e) => setSection(e.target.value.toUpperCase())}
+                  className="w-full border border-neutral-300 bg-white px-3 py-2 body-sm text-black rounded-none focus:outline-none focus:border-black"
+                />
               </div>
 
               {formError && <p className="body-sm text-neutral-700">{formError}</p>}
