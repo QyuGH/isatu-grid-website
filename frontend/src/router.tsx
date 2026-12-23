@@ -1,7 +1,12 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { OfficerLayout } from './components/officer/OfficerLayout';
 import { LoginPage } from './features/auth/LoginPage';
+import { EventDetailPage } from './features/events/EventDetailPage';
+import { EventsPage } from './features/events/EventsPage';
+import { SessionAttendeesPage } from './features/events/SessionAttendeesPage';
+import { SessionScanPage } from './features/events/SessionScanPage';
 import { ExpensesAndReportsPage } from './features/expenses/ExpensesAndReportsPage';
+import { FeesAndPaymentsPage } from './features/fees/FeesAndPaymentsPage';
 import { MembersPage } from './features/members/MembersPage';
 import { OfficerPlaceholderPage } from './features/officer/OfficerPlaceholderPage';
 import { ReportDetailPage } from './features/reports/ReportDetailPage';
@@ -48,30 +53,23 @@ export const router = createBrowserRouter([
       },
       {
         path: 'fees',
-        element: (
-          <OfficerPlaceholderPage
-            title="Fees and Payments"
-            description="Manage term fees and record student payments."
-          />
-        ),
+        element: <FeesAndPaymentsPage />,
       },
       {
         path: 'events',
-        element: (
-          <OfficerPlaceholderPage
-            title="Events and Attendance"
-            description="Create events and manage attendance sessions."
-          />
-        ),
+        element: <EventsPage />,
       },
       {
-        path: 'scan',
-        element: (
-          <OfficerPlaceholderPage
-            title="Scan"
-            description="Scan student QR codes for active attendance sessions."
-          />
-        ),
+        path: 'events/:eventId',
+        element: <EventDetailPage />,
+      },
+      {
+        path: 'events/:eventId/sessions/:sessionId/attendees',
+        element: <SessionAttendeesPage />,
+      },
+      {
+        path: 'events/:eventId/sessions/:sessionId/scan',
+        element: <SessionScanPage />,
       },
       {
         path: 'penalties',
