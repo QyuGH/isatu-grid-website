@@ -5,7 +5,9 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { authRouter } from './features/auth/auth.route.js';
+import { eventsRouter } from './features/events/events.route.js';
 import { expensesRouter } from './features/expenses/expenses.route.js';
+import { feesRouter } from './features/fees/fees.route.js';
 import { healthRouter } from './features/health/health.route.js';
 import { membersRouter } from './features/members/members.route.js';
 import { reportsRouter } from './features/reports/reports.route.js';
@@ -25,5 +27,7 @@ app.use('/api/officer/terms', termsRouter);
 app.use('/api/officer/members', membersRouter);
 app.use('/api/officer/expenses', expensesRouter);
 app.use('/api/officer/reports', reportsRouter);
+app.use('/api/officer/fees', feesRouter);
+app.use('/api/officer/events', eventsRouter);
 
 app.use(errorMiddleware);

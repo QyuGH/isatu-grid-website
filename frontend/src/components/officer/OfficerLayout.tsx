@@ -3,7 +3,6 @@ import {
   Article,
   CalendarBlank,
   CreditCard,
-  QrCode,
   Receipt,
   SlidersHorizontal,
   SquaresFour,
@@ -22,7 +21,6 @@ const workspaceLinks = [
   { to: '/officer/expenses', label: 'Expenses and Reports', icon: Receipt },
   { to: '/officer/fees', label: 'Fees and Payments', icon: CreditCard },
   { to: '/officer/events', label: 'Events and Attendance', icon: CalendarBlank },
-  { to: '/officer/scan', label: 'Scan', icon: QrCode },
   { to: '/officer/penalties', label: 'Penalties', icon: Warning },
   { to: '/officer/content', label: 'Content', icon: Article },
 ];
