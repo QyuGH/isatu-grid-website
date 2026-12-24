@@ -9,6 +9,7 @@ import { ExpensesAndReportsPage } from './features/expenses/ExpensesAndReportsPa
 import { FeesAndPaymentsPage } from './features/fees/FeesAndPaymentsPage';
 import { MembersPage } from './features/members/MembersPage';
 import { OfficerPlaceholderPage } from './features/officer/OfficerPlaceholderPage';
+import { PenaltiesPage } from './features/penalties/PenaltiesPage';
 import { ReportDetailPage } from './features/reports/ReportDetailPage';
 import { StudentPage } from './features/student/StudentPage';
 import { SettingsPage } from './features/terms/SettingsPage';
@@ -73,12 +74,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'penalties',
-        element: (
-          <OfficerPlaceholderPage
-            title="Penalties"
-            description="Issue and resolve student penalties."
-          />
-        ),
+        element: <PenaltiesPage />,
       },
       {
         path: 'content',

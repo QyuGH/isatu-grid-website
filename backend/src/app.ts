@@ -10,6 +10,7 @@ import { expensesRouter } from './features/expenses/expenses.route.js';
 import { feesRouter } from './features/fees/fees.route.js';
 import { healthRouter } from './features/health/health.route.js';
 import { membersRouter } from './features/members/members.route.js';
+import { penaltiesRouter } from './features/penalties/penalties.route.js';
 import { reportsRouter } from './features/reports/reports.route.js';
 import { termsRouter } from './features/terms/terms.route.js';
 import { errorMiddleware } from './middleware/error.middleware.js';
@@ -29,5 +30,6 @@ app.use('/api/officer/expenses', expensesRouter);
 app.use('/api/officer/reports', reportsRouter);
 app.use('/api/officer/fees', feesRouter);
 app.use('/api/officer/events', eventsRouter);
+app.use('/api/officer/penalties', penaltiesRouter);
 
 app.use(errorMiddleware);
