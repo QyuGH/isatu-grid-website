@@ -16,7 +16,7 @@ export const eventBodySchema = z
 
 export const createSessionSchema = z
   .object({
-    label: z.string().trim().min(1, 'Session label is required'),
+    label: z.string().trim().min(1, 'Attendance name is required'),
     startTime: z.string().min(1, 'Start time is required'),
     endTime: z.string().min(1, 'End time is required'),
   })

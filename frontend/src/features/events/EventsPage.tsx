@@ -171,7 +171,7 @@ export function EventsPage() {
                 LOCATION
               </th>
               <th className="px-4 py-3 caption tracking-wider text-neutral-600 font-semibold">
-                SESSIONS
+                ATTENDANCE
               </th>
               <th className="px-4 py-3 caption tracking-wider text-neutral-600 font-semibold">
                 ACTIONS

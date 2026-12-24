@@ -203,7 +203,7 @@ export function EventDetailPage() {
                 />
                 <input
                   type="text"
-                  placeholder="Search sessions..."
+                  placeholder="Search attendance..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full border border-neutral-300 bg-white pl-9 pr-3 py-2 body-sm text-black rounded-none focus:outline-none focus:border-black"
@@ -223,7 +223,7 @@ export function EventDetailPage() {
               className="bg-black text-white px-4 py-2 label font-semibold rounded-none flex items-center gap-2 motion-fast hover:bg-neutral-800"
             >
               <Plus size={16} weight="bold" />
-              ADD SESSION
+              ADD ATTENDANCE
             </button>
           </div>
 
@@ -330,7 +330,7 @@ export function EventDetailPage() {
           <div className="w-full max-w-md bg-white h-full border-l border-neutral-200 p-6 overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-200">
               <h3 className="heading-4 text-black">
-                {editingSession ? 'Edit session times' : 'Add session'}
+                {editingSession ? 'Edit session times' : 'Add attendance'}
               </h3>
               <button
                 type="button"
@@ -345,7 +345,7 @@ export function EventDetailPage() {
               {!editingSession && (
                 <div>
                   <label htmlFor="session-label" className="label text-black block mb-1.5">
-                    Session label
+                    Attendance name
                   </label>
                   <input
                     id="session-label"
@@ -381,7 +381,7 @@ export function EventDetailPage() {
                 className="bg-black text-white px-4 py-2.5 label font-semibold rounded-none inline-flex items-center gap-2 motion-fast hover:bg-neutral-800 disabled:opacity-50"
               >
                 <Plus size={16} weight="bold" />
-                {submitting ? 'SAVING...' : editingSession ? 'SAVE TIMES' : 'ADD SESSION'}
+                {submitting ? 'SAVING...' : editingSession ? 'SAVE TIMES' : 'ADD ATTENDANCE'}
               </button>
             </form>
           </div>

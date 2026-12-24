@@ -16,7 +16,7 @@ export function OfficerPageShell({ title, description, children }: OfficerPageSh
         </div>
       </section>
 
-      <section className="flex-1 bg-white text-black">
+      <section className="flex flex-1 bg-white text-black justify-center">
         <div className="w-full max-w-[1440px] px-8 py-8">{children}</div>
       </section>
     </div>
