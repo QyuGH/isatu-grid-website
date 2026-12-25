@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { OfficerLayout } from './components/officer/OfficerLayout';
 import { LoginPage } from './features/auth/LoginPage';
+import { ContentPage } from './features/content/ContentPage';
 import { EventDetailPage } from './features/events/EventDetailPage';
 import { EventsPage } from './features/events/EventsPage';
 import { SessionAttendeesPage } from './features/events/SessionAttendeesPage';
@@ -78,12 +79,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'content',
-        element: (
-          <OfficerPlaceholderPage
-            title="Content"
-            description="Manage announcements and faculty profiles."
-          />
-        ),
+        element: <ContentPage />,
       },
       {
         path: 'settings',
