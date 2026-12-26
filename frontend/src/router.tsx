@@ -9,7 +9,7 @@ import { SessionScanPage } from './features/events/SessionScanPage';
 import { ExpensesAndReportsPage } from './features/expenses/ExpensesAndReportsPage';
 import { FeesAndPaymentsPage } from './features/fees/FeesAndPaymentsPage';
 import { MembersPage } from './features/members/MembersPage';
-import { OfficerPlaceholderPage } from './features/officer/OfficerPlaceholderPage';
+import { OverviewPage } from './features/overview/OverviewPage';
 import { PenaltiesPage } from './features/penalties/PenaltiesPage';
 import { ReportDetailPage } from './features/reports/ReportDetailPage';
 import { StudentPage } from './features/student/StudentPage';
@@ -34,12 +34,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: (
-          <OfficerPlaceholderPage
-            title="Overview"
-            description="Active term summary and recent activity."
-          />
-        ),
+        element: <OverviewPage />,
       },
       {
         path: 'members',
